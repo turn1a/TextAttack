@@ -14,7 +14,7 @@ from textattack.constraints.pre_transformation import (
     StopwordModification,
 )
 from textattack.constraints.semantics import WordEmbeddingDistance
-from textattack.constraints.semantics.sentence_encoders import UniversalSentenceEncoder
+from textattack.constraints.semantics.sentence_encoders import get_default_sentence_encoder
 from textattack.goal_functions import UntargetedClassification
 from textattack.search_methods import GreedyWordSwapWIR
 from textattack.transformations import WordSwapEmbedding
@@ -72,7 +72,7 @@ class TextFoolerJin2019(AttackRecipe):
         # embeddings by pi. So if the original threshold was that 1 - sim >= 0.5, the
         # new threshold is 1 - (0.5) / pi = 0.840845057
         #
-        use_constraint = UniversalSentenceEncoder(
+        use_constraint = get_default_sentence_encoder(
             threshold=0.840845057,
             metric="angular",
             compare_against_original=False,

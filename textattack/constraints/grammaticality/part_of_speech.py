@@ -3,9 +3,6 @@ Part of Speech Constraint
 --------------------------
 """
 
-import flair
-from flair.data import Sentence
-from flair.models import SequenceTagger
 import lru
 import nltk
 
@@ -13,9 +10,6 @@ import textattack
 from textattack.constraints import Constraint
 from textattack.shared.utils import LazyLoader, device
 from textattack.shared.validators import transformation_consists_of_word_swaps
-
-# Set global flair device to be TextAttack's current device
-flair.device = device
 
 stanza = LazyLoader("stanza", globals(), "stanza")
 
@@ -59,6 +53,10 @@ class PartOfSpeech(Constraint):
 
         self._pos_tag_cache = lru.LRU(2 ** 14)
         if tagger_type == "flair":
+            import flair
+            from flair.models import SequenceTagger
+
+            flair.device = device
             if tagset == "universal":
                 self._flair_pos_tagger = SequenceTagger.load("upos-fast")
             else:
@@ -93,6 +91,8 @@ class PartOfSpeech(Constraint):
                 )
 
             if self.tagger_type == "flair":
+                from flair.data import Sentence
+
                 context_key_sentence = Sentence(
                     context_key,
                     use_tokenizer=textattack.shared.utils.TextAttackFlairTokenizer(),

@@ -1,7 +1,6 @@
 import re
 import string
 
-import flair
 import jieba
 
 from .importing import LazyLoader
@@ -56,9 +55,21 @@ def words_from_text(s, words_to_ignore=[]):
     return words
 
 
-class TextAttackFlairTokenizer(flair.data.Tokenizer):
-    def tokenize(self, text: str):
-        return words_from_text(text)
+def TextAttackFlairTokenizer():
+    """Build a flair Tokenizer that splits text with TextAttack's word rules.
+
+    ``flair`` is imported here rather than at module load so that TextAttack stays
+    importable without flair installed (flair is incompatible with transformers>=5,
+    which removed the symbols its embeddings import). The flair-based POS/NER paths
+    construct this tokenizer on demand; the default nltk POS tagger never touches it.
+    """
+    import flair
+
+    class _TextAttackFlairTokenizer(flair.data.Tokenizer):
+        def tokenize(self, text: str):
+            return words_from_text(text)
+
+    return _TextAttackFlairTokenizer()
 
 
 def default_class_repr(self):

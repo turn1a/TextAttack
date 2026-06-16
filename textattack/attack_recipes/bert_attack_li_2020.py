@@ -17,7 +17,7 @@ from textattack.constraints.pre_transformation import (
     RepeatModification,
     StopwordModification,
 )
-from textattack.constraints.semantics.sentence_encoders import UniversalSentenceEncoder
+from textattack.constraints.semantics.sentence_encoders import get_default_sentence_encoder
 from textattack.goal_functions import UntargetedClassification
 from textattack.search_methods import GreedyWordSwapWIR
 from textattack.transformations import WordSwapMaskedLM
@@ -71,7 +71,7 @@ class BERTAttackLi2020(AttackRecipe):
         # Since the threshold in the real world can't be determined from the training
         # data, the TextAttack implementation uses a fixed threshold - determined to
         # be 0.2 to be most fair.
-        use_constraint = UniversalSentenceEncoder(
+        use_constraint = get_default_sentence_encoder(
             threshold=0.2,
             metric="cosine",
             compare_against_original=True,

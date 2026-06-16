@@ -13,7 +13,7 @@ from textattack.constraints.pre_transformation import (
     RepeatModification,
     StopwordModification,
 )
-from textattack.constraints.semantics.sentence_encoders import UniversalSentenceEncoder
+from textattack.constraints.semantics.sentence_encoders import get_default_sentence_encoder
 from textattack.goal_functions import UntargetedClassification
 from textattack.search_methods import GreedySearch
 from textattack.transformations import (
@@ -88,7 +88,7 @@ class CLARE2020(AttackRecipe):
         # "A  common  choice  of sim(·,·) is to encode sentences using neural networks,
         # and calculate their cosine similarity in the embedding space (Jin et al., 2020)."
         # The original implementation uses similarity of 0.7.
-        use_constraint = UniversalSentenceEncoder(
+        use_constraint = get_default_sentence_encoder(
             threshold=0.7,
             metric="cosine",
             compare_against_original=True,

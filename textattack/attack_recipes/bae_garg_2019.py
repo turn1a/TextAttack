@@ -9,7 +9,7 @@ from textattack.constraints.pre_transformation import (
     RepeatModification,
     StopwordModification,
 )
-from textattack.constraints.semantics.sentence_encoders import UniversalSentenceEncoder
+from textattack.constraints.semantics.sentence_encoders import get_default_sentence_encoder
 from textattack.goal_functions import UntargetedClassification
 from textattack.search_methods import GreedyWordSwapWIR
 from textattack.transformations import WordSwapMaskedLM
@@ -95,7 +95,7 @@ class BAEGarg2019(AttackRecipe):
         # adjust the threshold to account for the missing / pi in the cosine
         # similarity comparison. So the final threshold is 1 - (1 - 0.8) / pi
         # = 1 - (0.2 / pi) = 0.936338023.
-        use_constraint = UniversalSentenceEncoder(
+        use_constraint = get_default_sentence_encoder(
             threshold=0.936338023,
             metric="cosine",
             compare_against_original=True,

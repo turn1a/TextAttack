@@ -12,16 +12,12 @@ from collections import OrderedDict
 import math
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
-import flair
-from flair.data import Sentence
 import numpy as np
 import torch
 
 import textattack
 
 from .utils import device, words_from_text
-
-flair.device = device
 
 
 class AttackedText:
@@ -131,6 +127,10 @@ class AttackedText:
         Throws: ValueError, if no POS tag found for index.
         """
         if not self._pos_tags:
+            import flair
+            from flair.data import Sentence
+
+            flair.device = device
             sentence = Sentence(
                 self.text,
                 use_tokenizer=textattack.shared.utils.TextAttackFlairTokenizer(),
@@ -164,6 +164,10 @@ class AttackedText:
         Throws: ValueError, if not NER tag found for index.
         """
         if not self._ner_tags:
+            import flair
+            from flair.data import Sentence
+
+            flair.device = device
             sentence = Sentence(
                 self.text,
                 use_tokenizer=textattack.shared.utils.TextAttackFlairTokenizer(),

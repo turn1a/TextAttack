@@ -35,12 +35,16 @@ extras["tensorflow"] = [
 ]
 
 extras["optional"] = [
-    "sentence_transformers==2.2.0",
     "stanza",
     "visdom",
     "wandb",
     "gensim",
 ]
+
+# Opt back into the flair POS/NER tagger backend. flair pins transformers<5, so it is no
+# longer a core dependency (its imports are lazy); install textattack[flair] only if you
+# explicitly need PartOfSpeech(tagger_type="flair") or flair NER.
+extras["flair"] = ["flair"]
 
 # For developers, install development tools along with all optional dependencies.
 extras["dev"] = (
