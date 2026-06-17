@@ -7,9 +7,17 @@ import torch
 
 import textattack
 
-device = os.environ.get(
-    "TA_DEVICE", torch.device("cuda" if torch.cuda.is_available() else "cpu")
-)
+def _detect_device():
+    """Return the best available torch device: CUDA, then Apple MPS, then CPU."""
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+_ta_device = os.environ.get("TA_DEVICE")
+device = torch.device(_ta_device) if _ta_device else _detect_device()
 
 
 def html_style_from_dict(style_dict):
