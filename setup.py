@@ -18,9 +18,9 @@ extras["docs"] = [
 ]
 # Packages required for formatting code & running tests.
 extras["test"] = [
-    "black==20.8b1",
+    "black>=24.0",
     "docformatter",
-    "isort==5.6.4",
+    "isort>=5.13",
     "flake8",
     "pytest",
     "pytest-xdist",
@@ -82,6 +82,6 @@ setuptools.setup(
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
-    python_requires=">=3.8",
+    python_requires=">=3.9",
     install_requires=open("requirements.txt").readlines(),
 )

@@ -120,6 +120,11 @@ def set_seed(random_seed):
     np.random.seed(random_seed)
     torch.manual_seed(random_seed)
     torch.cuda.manual_seed(random_seed)
+    # Apple MPS keeps its own RNG; without seeding it, stochastic recipes (deepwordbug's
+    # random char swaps, wir_method="random") are non-reproducible on Apple Silicon, which
+    # would make MPS parity/golden tests untestable.
+    if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
+        torch.mps.manual_seed(random_seed)
 
 
 def hashable(key):

@@ -2,16 +2,17 @@ name: Test with PyTest
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, "perf/**" ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, "perf/**" ]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
     - uses: actions/checkout@v4
