@@ -58,6 +58,7 @@ class WordSwapMaskedLM(WordSwap):
         max_candidates=50,
         min_confidence=5e-4,
         batch_size=16,
+        max_combinations=5000,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -67,6 +68,11 @@ class WordSwapMaskedLM(WordSwap):
         self.max_candidates = max_candidates
         self.min_confidence = min_confidence
         self.batch_size = batch_size
+        # Upper bound on BERT-Attack sub-word combinations to enumerate. The original code builds
+        # the full Cartesian product of per-sub-word top-K (K**m for an m-sub-word word: 48**4 is
+        # 5.3M -- the issue-#586 blow-up). We keep only the most-probable per-position candidates
+        # so the product stays <= this bound.
+        self.max_combinations = max_combinations
 
         if isinstance(masked_language_model, str):
             self._language_model = AutoModelForMaskedLM.from_pretrained(
@@ -221,8 +227,14 @@ class WordSwapMaskedLM(WordSwap):
                     replacement_words.append(token)
             return replacement_words
         else:
-            # Word to replace is tokenized as multiple sub-words
-            top_preds = [id_preds[i] for i in target_ids_pos]
+            # Word to replace is tokenized as multiple sub-words. The faithful algorithm ranks the
+            # full K**m product of per-sub-word candidates by perplexity; that is the issue-#586
+            # blow-up. Bound it by keeping only the top per-position candidates (id_preds is sorted
+            # by probability) so the product stays <= self.max_combinations -- the dropped combos
+            # are built from low-probability sub-words and are very unlikely to rank top anyway.
+            m = len(target_ids_pos)
+            per_position = max(1, int(self.max_combinations ** (1.0 / m)))
+            top_preds = [id_preds[i][:per_position] for i in target_ids_pos]
             products = itertools.product(*top_preds)
             combination_results = []
             # Original BERT-Attack implement uses cross-entropy loss
@@ -241,8 +253,9 @@ class WordSwapMaskedLM(WordSwap):
                 ).replace("##", "")
                 if utils.is_one_word(word):
                     combination_results.append((word, perplexity))
-            # Sort to get top-K results
-            sorted(combination_results, key=lambda x: x[1])
+            # Rank by perplexity (ascending = most fluent first) and keep the top-K. The original
+            # discarded the sorted() return value, so top-K was sliced from an unsorted list.
+            combination_results.sort(key=lambda x: x[1])
             top_replacements = [
                 x[0] for x in combination_results[: self.max_candidates]
             ]

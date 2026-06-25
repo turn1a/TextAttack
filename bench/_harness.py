@@ -38,6 +38,17 @@ _BASE: list[tuple[str, int]] = [
     ("an incoherent, charmless bore that overstays its welcome badly.", 0),
 ]
 
+# Sentences with rare/long words that tokenize into multiple sub-words, to exercise BERT-Attack's
+# K^m sub-word combinatorial path (the issue-#586 slowness) that simple short reviews never hit.
+_RARE: list[tuple[str, int]] = [
+    ("a phantasmagorical, unequivocally mesmerizing triumph of cinematography.", 1),
+    ("an insufferably grandiloquent, discombobulating cinematic catastrophe.", 0),
+    ("breathtakingly resplendent performances elevate this unremarkable melodrama.", 1),
+    ("a sanctimonious, interminable bildungsroman of pseudointellectual pretension.", 0),
+    ("the protagonist's quixotic perseverance is genuinely transcendent here.", 1),
+    ("incomprehensible plotting and risible characterization render it insufferable.", 0),
+]
+
 
 def _concat(label: int, k: int) -> str:
     """Join ``k`` same-label base reviews into one longer passage (controls sequence length)."""
@@ -49,12 +60,13 @@ def length_buckets() -> dict[str, list[tuple[str, int]]]:
     """Return fixed ``(text, label)`` inputs per length bucket.
 
     ``S`` are the base reviews (~12-20 tokens); ``M`` concatenates 4 (~60-90 tokens); ``L``
-    concatenates 32 (~400-512 tokens, hitting the cap). Each bucket is class-balanced.
+    concatenates 32 (~400-512 tokens, hitting the cap); ``R`` are short reviews with rare,
+    multi-sub-word words that trigger BERT-Attack's K^m path. Each bucket is class-balanced.
     """
     s = list(_BASE)
     m = [(_concat(lab, 4), lab) for lab in (1, 0) for _ in range(3)]
     long = [(_concat(lab, 32), lab) for lab in (1, 0) for _ in range(2)]
-    return {"S": s, "M": m, "L": long}
+    return {"S": s, "M": m, "L": long, "R": list(_RARE)}
 
 
 def fixed_texts(bucket: str = "S") -> list[str]:
