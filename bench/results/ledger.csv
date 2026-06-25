@@ -1,0 +1,5 @@
+recipe,device,git_sha,n,speedup,wall_base,wall_cand,changed_outputs,changed_frac,asr_base,asr_cand,asr_delta,q_base,q_cand,q_delta
+deepwordbug,cpu,89fb7299,16,6.656,19.2195,2.8875,0,0.0,0.625,0.625,0.0,50.5,50.5,0.0
+textfooler,cpu,89fb7299,10,3.656,30.0728,8.2267,0,0.0,0.7,0.7,0.0,97.7,97.7,0.0
+deepwordbug,mps,89fb7299,16,3.071,13.3121,4.3351,0,0.0,0.625,0.625,0.0,50.5,50.5,0.0
+textfooler,mps,89fb7299,10,2.553,21.6336,8.4743,0,0.0,0.7,0.7,0.0,97.7,97.7,0.0

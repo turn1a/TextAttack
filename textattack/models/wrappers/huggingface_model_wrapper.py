@@ -40,16 +40,20 @@ class HuggingFaceModelWrapper(PyTorchModelWrapper):
         (Regular PyTorch ``nn.Module`` models typically take inputs as
         positional arguments.)
         """
-        # Default max length is set to be int(1e30), so we force 512 to enable batching.
+        # model_max_length defaults to int(1e30) for some tokenizers; cap at 512 so truncation
+        # has a concrete bound.
         max_length = (
             512
             if self.tokenizer.model_max_length == int(1e30)
             else self.tokenizer.model_max_length
         )
+        # Pad to the batch's longest sequence rather than a fixed max_length. The attention mask
+        # makes padded positions inert, so per-row outputs are unchanged to fp tolerance, while
+        # the eval set's mostly-short prompts stop paying a full max_length-token forward each.
         inputs_dict = self.tokenizer(
             text_input_list,
             add_special_tokens=True,
-            padding="max_length",
+            padding="longest",
             max_length=max_length,
             truncation=True,
             return_tensors="pt",
