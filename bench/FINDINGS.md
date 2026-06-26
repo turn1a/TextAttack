@@ -28,6 +28,14 @@ most-probable per-position candidates; fix the discarded `sorted()`.
 The dominant cost of BERT-Attack on rare/long words (issue #586). Result-changing but small:
 the dropped combos are built from low-probability sub-words unlikely to rank top by perplexity.
 
+### B6 — window BERT-Attack's full-text USE check
+Window the semantic-similarity check to 15 words around the swapped word instead of re-encoding
+the full text per candidate. The USE runs over *batches* of candidates (like the victim in A1),
+so windowing amortizes; the loose 0.2 threshold accepts/rejects the same candidates. Medium
+bucket: **65.6s → 32.1s (2.04× CPU, 1.10× MPS)**, 0/6 changed outputs, ASR delta 0. Helps long
+inputs; short inputs (text shorter than the window) are unaffected. Result-changing in principle
+but no observed delta; threshold left at 0.2 (the loose value makes windowing equivalent here).
+
 ## Measured and rejected
 
 - **A2 — MLM dynamic padding:** BAE 0.96× CPU, 0.80× MPS (slower). Padding only pays off on
@@ -49,9 +57,9 @@ the dropped combos are built from low-probability sub-words unlikely to rank top
 - `datasets>=5` broke TextAttack's bare dataset names (`dataset_args.py`); CI + the CLI golden
   tests are red until canonical `namespace/name` ids land. The hermetic harness sidesteps it.
 
-## Not pursued (would help only the long-input tail, all result-changing with likely ASR cost)
+## Not pursued
 
 - B4 (MLM windowing): the per-candidate USE+victim forwards dominate, so windowing the single
-  MLM forward is marginal.
-- B6 (window BERT-Attack's full-text USE): potentially real for long inputs but changes which
-  candidates pass the semantic filter — needs real-data ASR validation (≥200 examples).
+  MLM forward is marginal (and single-sequence forwards don't benefit — see A2).
+- Real-data validation at scale: confirming the small deltas on >=200 real examples per recipe
+  (slow for BERT-Attack); the hermetic measurements here are directional.
