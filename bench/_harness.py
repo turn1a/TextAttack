@@ -74,6 +74,25 @@ def fixed_texts(bucket: str = "S") -> list[str]:
     return [t for t, _ in length_buckets()[bucket]]
 
 
+def real_examples(
+    n: int = 20,
+    dataset: str = "cornell-movie-review-data/rotten_tomatoes",
+    split: str = "test",
+    seed: int = 765,
+) -> list[tuple[str, int]]:
+    """Load a deterministic shuffled sample of ``n`` real ``(text, label)`` examples.
+
+    Used to validate the result-changing optimizations against realistic inputs (the hermetic
+    buckets are easy enough that attack-success is saturated). Uses canonical Hub names
+    (``cornell-movie-review-data/rotten_tomatoes``, ``stanfordnlp/imdb``) since bare names no
+    longer resolve under datasets>=5.
+    """
+    import datasets
+
+    sample = datasets.load_dataset(dataset, split=split).shuffle(seed=seed).select(range(n))
+    return [(row["text"], int(row["label"])) for row in sample]
+
+
 def set_seed(seed: int = 765) -> None:
     """Seed every RNG TextAttack touches (delegates to the patched ``set_seed``, which seeds MPS)."""
     textattack.shared.utils.set_seed(seed)
