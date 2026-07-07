@@ -1,4 +1,9 @@
+import pytest
+
+
 def test_imports():
+    pytest.importorskip("flair")
+
     import flair
     import torch
 
@@ -8,6 +13,8 @@ def test_imports():
 
 
 def test_word_swap_change_location():
+    pytest.importorskip("flair")
+
     from flair.data import Sentence
     from flair.models import SequenceTagger
 
@@ -34,6 +41,8 @@ def test_word_swap_change_location():
 
 
 def test_word_swap_change_location_consistent():
+    pytest.importorskip("flair")
+
     from flair.data import Sentence
     from flair.models import SequenceTagger
 
@@ -62,6 +71,8 @@ def test_word_swap_change_location_consistent():
 
 
 def test_word_swap_change_name():
+    pytest.importorskip("flair")
+
     from flair.data import Sentence
     from flair.models import SequenceTagger
 
@@ -88,6 +99,8 @@ def test_word_swap_change_name():
 
 
 def test_word_swap_change_name_consistent():
+    pytest.importorskip("flair")
+
     from flair.data import Sentence
     from flair.models import SequenceTagger
 

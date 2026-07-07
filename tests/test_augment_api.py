@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_imports():
     import torch
 
@@ -21,6 +24,8 @@ def test_embedding_augmenter():
 
 
 def test_checklist_augmenter():
+    pytest.importorskip("flair")  # CheckListAugmenter imports flair, an optional extra
+
     from textattack.augmentation import CheckListAugmenter
 
     augmenter = CheckListAugmenter(
@@ -125,6 +130,7 @@ def test_high_yield_fast_augment():
     assert check1 and check2
 
 
+@pytest.mark.skip(reason="downloads Helsinki-NLP MarianMT translation models; not run in CI")
 def test_back_translation():
     from textattack.augmentation import Augmenter
     from textattack.transformations.sentence_transformations import BackTranslation

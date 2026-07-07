@@ -1,3 +1,9 @@
+import pytest
+
+# CheckListAugmenter pulls in flair, an optional extra in this fork.
+pytest.importorskip("flair")
+
+
 def test_prompt_augmentation_pipeline():
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
